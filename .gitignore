@@ -1,0 +1,8 @@
+.build/
+.temp/
+build/
+dist/
+IL2CPPexport/
+CABBIRD_PLUGIN_DEV_GUIDE.md
+*.user
+*.suo

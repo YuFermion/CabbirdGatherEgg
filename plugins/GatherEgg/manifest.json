@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "id": "io.github.yufermion.gather-egg",
+  "name": "Gather Egg",
+  "description": "Scans all Kibo eggs on the current map and automatically teleports to collect them in one click.",
+  "author": "YuFermion",
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0",
+  "entry": "plugin.dll",
+  "api": { "major": 1, "minMinor": 0, "maxMinor": 0 },
+  "games": ["ap"],
+  "builds": ["ap-*"],
+  "loadPhase": "game-ready",
+  "services": [
+    { "id": "cabbird.core", "minVersion": 1 },
+    { "id": "cabbird.ui", "minVersion": 1 },
+    { "id": "cabbird.window", "minVersion": 1 },
+    { "id": "cabbird.localization", "minVersion": 1, "optional": true },
+    { "id": "cabbird.input", "minVersion": 1 },
+    { "id": "cabbird.config", "minVersion": 1, "optional": true },
+    { "id": "cabbird.json", "minVersion": 1, "optional": true },
+    { "id": "cabbird.scheduler", "minVersion": 1, "optional": true },
+    { "id": "cabbird.unity.il2cpp", "minVersion": 2 },
+    { "id": "cabbird.unity.player", "minVersion": 1 },
+    { "id": "cabbird.unity.player-teleport", "minVersion": 1 },
+    { "id": "cabbird.unity.player-motion", "minVersion": 1 },
+    { "id": "cabbird.game-lifecycle", "minVersion": 1 }
+  ],
+  "capabilities": [
+    "ui",
+    "ui-window",
+    "input",
+    "configuration",
+    "json",
+    "scheduler",
+    "unity-il2cpp",
+    "unity-player-snapshot",
+    "unity-player-teleport",
+    "unity-player-motion"
+  ]
+}

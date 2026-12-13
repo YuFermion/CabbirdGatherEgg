@@ -1,0 +1,72 @@
+name: Plugin
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CABBIRD_SDK_TAG: v1.5.0
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the published SDK and tools
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force .temp/dependencies | Out-Null
+          $version = $env:CABBIRD_SDK_TAG.TrimStart('v')
+          gh release download $env:CABBIRD_SDK_TAG --repo CabbirdAP/Cabbird --pattern "Cabbird-$version-sdk.zip" --pattern "Cabbird-$version-tools.zip" --dir .temp/dependencies
+          if ($LASTEXITCODE -ne 0) { throw 'SDK download failed' }
+          Expand-Archive ".temp/dependencies/Cabbird-$version-sdk.zip" .temp/dependencies/sdk
+          Expand-Archive ".temp/dependencies/Cabbird-$version-tools.zip" .temp/dependencies/tools
+          Invoke-WebRequest "https://raw.githubusercontent.com/CabbirdAP/Cabbird/$env:CABBIRD_SDK_TAG/tools/check_plugin_i18n.ps1" -OutFile .temp/check_plugin_i18n.ps1
+      - name: Check localization
+        shell: pwsh
+        run: pwsh -NoProfile -File .temp/check_plugin_i18n.ps1 -Plugin GatherEgg
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset windows-vs2022 "-DCabbirdSDK_DIR=$env:GITHUB_WORKSPACE/.temp/dependencies/sdk/lib/cmake/CabbirdSDK"
+      - name: Build
+        run: cmake --build --preset windows-relwithdebinfo --target GatherEgg
+      - name: Package and generate plugin source
+        shell: pwsh
+        run: |
+          $arguments = @{}
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $arguments.Tag = $env:GITHUB_REF_NAME }
+          ./tools/package.ps1 @arguments
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-windows-x64
+          path: |
+            dist/*.zip
+            dist/pluginmaster.json
+          if-no-files-found: error
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-windows-x64
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.zip
+            dist/pluginmaster.json

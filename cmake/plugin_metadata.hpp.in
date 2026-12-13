@@ -1,0 +1,8 @@
+#pragma once
+
+namespace plugin_metadata {
+inline constexpr char id[] = "@PLUGIN_id@";
+inline constexpr char name[] = "@PLUGIN_name@";
+inline constexpr char author[] = "@PLUGIN_author@";
+inline constexpr char version[] = "@PLUGIN_version@";
+}
